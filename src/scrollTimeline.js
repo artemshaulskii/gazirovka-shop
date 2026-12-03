@@ -1,7 +1,8 @@
 // Ключевые кадры полёта банки. Каждый кадр привязан к секции:
 //   scrollY = верх секции + at * высота секции + vh * высота окна
-// Между кадрами поза интерполируется с плавным ускорением/замедлением.
-// Два соседних кадра за краем экрана дают «невидимый прыжок»: банка улетает вверх и влетает справа.
+// Через все кадры проходит одна плавная кривая (кубический сплайн Эрмита): банка не тормозит
+// на каждом кадре, а пролетает их без рывков. Мягкое замедление при остановке скролла — в main.js.
+// cut: true — «невидимый прыжок»: банка мгновенно переносится в этот кадр (оба кадра за краем экрана).
 
 const TAU = Math.PI * 2;
 const P = (x, y, z, rx, ry, rz, s) => ({ x, y, z, rx, ry, rz, s });
@@ -12,7 +13,7 @@ export const KEYFRAMES = [
   // уходит вверх с вращением
   { section: '#hero', vh: 0.6, pose: P(0.6, 6.5, -1, 0.5, 1.6, 0.6, 0.85) },
   // 2. О бренде: невидимый прыжок за правый край — и прилёт справа
-  { section: '#about', vh: -0.32, pose: P(9.5, -1.4, 0, -0.2, -3.6, -0.5, 1) },
+  { section: '#about', vh: -0.32, cut: true, pose: P(9.5, -1.4, 0, -0.2, -3.6, -0.5, 1) },
   { section: '#about', vh: 0, pose: P(2.9, -0.1, 0, 0.05, -0.4, 0.16, 1.05) },
   { section: '#about', vh: 0.6, pose: P(2.6, 0.25, 0.5, -0.05, -0.1, 0.1, 1.05) },
   // 3. Вкусы: каждый вкус — полный оборот (смена этикетки на половине оборота)
@@ -32,8 +33,7 @@ export const KEYFRAMES = [
   { section: '#buy', vh: 0, pose: P(0, -0.25, 0.6, 0.38, TAU * 3, 0, 1.0) },
 ];
 
-const KEYS = ['x', 'y', 'z', 'rx', 'ry', 'rz', 's'];
-const smooth = (t) => t * t * (3 - 2 * t);
+export const KEYS = ['x', 'y', 'z', 'rx', 'ry', 'rz', 's'];
 
 export function createScrollTimeline(keyframes = KEYFRAMES) {
   const frames = keyframes.map((k) => ({ ...k, y: 0 }));
@@ -51,6 +51,22 @@ export function createScrollTimeline(keyframes = KEYFRAMES) {
       f.y = y;
       prev = y;
     });
+
+    // касательные сплайна: наклон по соседним кадрам; ноль на краях и у прыжков
+    frames.forEach((f, i) => {
+      f.m = {};
+      const a = frames[i - 1];
+      const b = frames[i + 1];
+      const flat = !a || !b || f.cut || b.cut;
+      for (const k of KEYS) f.m[k] = flat ? 0 : (b.pose[k] - a.pose[k]) / (b.y - a.y);
+    });
+  }
+
+  /** Сколько «прыжков» уже позади: если число изменилось, сглаживание надо сбросить. */
+  function cutIndex(scroll) {
+    let n = 0;
+    for (const f of frames) if (f.cut && scroll >= f.y) n++;
+    return n;
   }
 
   /** Поза банки для данной прокрутки (+ адаптация под ширину экрана). */
@@ -59,8 +75,19 @@ export function createScrollTimeline(keyframes = KEYFRAMES) {
     while (i < frames.length - 1 && scroll >= frames[i + 1].y) i++;
     const a = frames[i];
     const b = frames[Math.min(i + 1, frames.length - 1)];
-    const t = a === b ? 0 : smooth(Math.min(Math.max((scroll - a.y) / (b.y - a.y), 0), 1));
-    for (const k of KEYS) out[k] = a.pose[k] + (b.pose[k] - a.pose[k]) * t;
+    if (a === b || b.cut) {
+      for (const k of KEYS) out[k] = a.pose[k];
+    } else {
+      const h = b.y - a.y;
+      const t = Math.min(Math.max((scroll - a.y) / h, 0), 1);
+      const t2 = t * t;
+      const t3 = t2 * t;
+      const h00 = 2 * t3 - 3 * t2 + 1;
+      const h10 = t3 - 2 * t2 + t;
+      const h01 = -2 * t3 + 3 * t2;
+      const h11 = t3 - t2;
+      for (const k of KEYS) out[k] = h00 * a.pose[k] + h10 * h * a.m[k] + h01 * b.pose[k] + h11 * h * b.m[k];
+    }
 
     // адаптив: на узких экранах держим банку ближе к центру и мельче
     const aspect = window.innerWidth / window.innerHeight;
@@ -75,5 +102,5 @@ export function createScrollTimeline(keyframes = KEYFRAMES) {
     return out;
   }
 
-  return { refresh, poseAt, frames };
+  return { refresh, poseAt, cutIndex, frames };
 }

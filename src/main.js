@@ -11,7 +11,7 @@ import { makeLabelTextures } from './labelTexture.js';
 import { createCan } from './can.js';
 import { createBubbles } from './particles.js';
 import { createIngredients } from './ingredients.js';
-import { createScrollTimeline } from './scrollTimeline.js';
+import { createScrollTimeline, KEYS } from './scrollTimeline.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -159,7 +159,7 @@ async function init() {
   const { renderer, scene, camera, lights, mobile, pixelRatio, onResize } = createScene($('#webgl'));
   const labels = await makeLabelTextures(FLAVORS, renderer);
 
-  const can = createCan({ labelTextures: labels, dropCount: mobile ? 160 : 420, pixelRatio });
+  const can = createCan({ labelTextures: labels, dropCount: mobile ? 90 : 200, pixelRatio });
   scene.add(can.root);
 
   const bubbles = createBubbles(mobile ? 120 : 260, pixelRatio);
@@ -281,11 +281,13 @@ async function init() {
 
   /* ---------- цикл рендера ---------- */
   const pose = {};
+  const smoothPose = {};
+  let lastCut = -1;
   let last = performance.now() / 1000;
   gsap.ticker.add((time) => {
     lenis.raf(time * 1000);
     const now = performance.now() / 1000;
-    const dt = Math.min(now - last, 0.05);
+    const dt = Math.min(now - last, 0.1);
     last = now;
     const t = reduced ? 0 : now;
 
@@ -293,10 +295,16 @@ async function init() {
     updateFlavorByScroll(scroll);
 
     timeline.poseAt(scroll, pose);
+    // мягкое догоняние цели: банка плавно доезжает и замедляется, а не встаёт как вкопанная.
+    // После «невидимого прыжка» сглаживание сбрасываем, чтобы банка не пролетала через экран.
+    const cut = timeline.cutIndex(scroll);
+    const follow = reduced || cut !== lastCut ? 1 : 1 - Math.exp(-dt * 3.5);
+    lastCut = cut;
+    for (const k of KEYS) smoothPose[k] = follow === 1 ? pose[k] : smoothPose[k] + (pose[k] - smoothPose[k]) * follow;
     const r = can.root;
-    r.position.set(pose.x, pose.y + intro.y, pose.z);
-    r.rotation.set(pose.rx, pose.ry + intro.ry, pose.rz);
-    r.scale.setScalar(pose.s);
+    r.position.set(smoothPose.x, smoothPose.y + intro.y, smoothPose.z);
+    r.rotation.set(smoothPose.rx, smoothPose.ry + intro.ry, smoothPose.rz);
+    r.scale.setScalar(smoothPose.s);
 
     // «живое» покачивание + наклон за курсором
     mouse.sx += (mouse.x - mouse.sx) * 0.05;

@@ -27,7 +27,7 @@ export function createCan({ labelTextures, dropCount = 400, pixelRatio = 1 }) {
     roughness: 0.2,
     clearcoat: 0.5,
     clearcoatRoughness: 0.1,
-    envMapIntensity: 1.3,
+    envMapIntensity: 1.05,
     side: THREE.DoubleSide,
   });
 
@@ -40,10 +40,10 @@ export function createCan({ labelTextures, dropCount = 400, pixelRatio = 1 }) {
     clearcoat: 1,
     clearcoatRoughness: 0.05,
     normalMap: dew,
-    normalScale: new THREE.Vector2(0.35, 0.35),
+    normalScale: new THREE.Vector2(0.22, 0.22),
     clearcoatNormalMap: dew,
-    clearcoatNormalScale: new THREE.Vector2(0.9, 0.9),
-    envMapIntensity: 1.35,
+    clearcoatNormalScale: new THREE.Vector2(0.4, 0.4),
+    envMapIntensity: 1.05,
   });
 
   // корпус: thetaStart = PI, чтобы шов этикетки был сзади, а центр (u=0.5) — спереди
