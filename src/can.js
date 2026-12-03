@@ -53,20 +53,49 @@ export function createCan({ labelTextures, dropCount = 400, pixelRatio = 1 }) {
   );
   can.add(body);
 
-  // дно (от центра наружу и вверх — нормали смотрят наружу)
-  const bottomPts = [
-    [0, -1.62], [0.45, -1.66], [0.68, -1.74], [0.74, -1.79], [0.8, -1.8],
-    [0.86, -1.77], [0.93, -1.68], [0.98, -1.56], [R, BODY_BOTTOM],
-  ].map(([x, y]) => new THREE.Vector2(x, y));
-  can.add(new THREE.Mesh(new THREE.LatheGeometry(bottomPts, 96), alu));
+  // дно: вогнутый купол, внутренняя стенка, плоское опорное кольцо, поясок жёсткости и галтель в корпус
+  const bottomPts = createProfile(0, -1.612)
+    .bezier(0.055, -1.612, 0.095, -1.615, 0.135, -1.617, 4)
+    .bezier(0.162, -1.618, 0.178, -1.613, 0.21, -1.617, 5)
+    .bezier(0.375, -1.634, 0.555, -1.668, 0.695, -1.72, 10)
+    .bezier(0.718, -1.729, 0.732, -1.742, 0.742, -1.762, 6)
+    .bezier(0.747, -1.772, 0.751, -1.78, 0.755, -1.787, 3)
+    .bezier(0.759, -1.795, 0.766, -1.8, 0.776, -1.8, 6)
+    .line(0.798, -1.8)
+    .line(0.82, -1.8)
+    .bezier(0.832, -1.8, 0.841, -1.794, 0.85, -1.781, 6)
+    .bezier(0.875, -1.746, 0.902, -1.712, 0.922, -1.684, 6)
+    .bezier(0.935, -1.666, 0.946, -1.656, 0.947, -1.642, 5)
+    .bezier(0.948, -1.631, 0.943, -1.622, 0.948, -1.61, 5)
+    .bezier(0.964, -1.574, 0.986, -1.532, 0.996, -1.492, 7)
+    .bezier(0.999, -1.475, 1, -1.461, R, BODY_BOTTOM, 5)
+    .done();
+  can.add(new THREE.Mesh(new THREE.LatheGeometry(bottomPts, 128), alu));
 
-  // горлышко, бортик и крышка
-  const topPts = [
-    [R, BODY_TOP], [0.995, 1.52], [0.97, 1.6], [0.92, 1.68], [0.875, 1.74], [0.865, 1.78],
-    [0.875, 1.805], [0.885, 1.83], [0.875, 1.85], [0.855, 1.855], [0.84, 1.84], [0.835, 1.8],
-    [0.82, LID_Y], [0.6, LID_Y - 0.004], [0, LID_Y - 0.006],
-  ].map(([x, y]) => new THREE.Vector2(x, y));
-  can.add(new THREE.Mesh(new THREE.LatheGeometry(topPts, 96), alu));
+  // верх: ступенчатое горлышко, закаточный шов, внутренняя стенка, кольцевой жёлоб и рельеф крышки
+  const topPts = createProfile(R, BODY_TOP)
+    .bezier(1, 1.466, 0.999, 1.484, 0.993, 1.508, 5)
+    .bezier(0.984, 1.542, 0.968, 1.572, 0.948, 1.602, 6)
+    .bezier(0.936, 1.62, 0.934, 1.632, 0.924, 1.648, 5)
+    .bezier(0.908, 1.674, 0.888, 1.7, 0.87, 1.726, 6)
+    .bezier(0.858, 1.743, 0.852, 1.754, 0.853, 1.766, 5)
+    .bezier(0.854, 1.775, 0.864, 1.781, 0.877, 1.787, 6)
+    .bezier(0.885, 1.791, 0.889, 1.796, 0.889, 1.805, 5)
+    .bezier(0.889, 1.817, 0.888, 1.829, 0.885, 1.841, 4)
+    .arc(0.8705, 1.841, 0.0145, 0, Math.PI * 0.93, 10)
+    .bezier(0.853, 1.825, 0.847, 1.776, 0.842, 1.736, 6)
+    .arc(0.826, 1.736, 0.016, 0, -Math.PI, 10)
+    .bezier(0.81, 1.752, 0.806, 1.765, 0.801, 1.773, 4)
+    .bezier(0.797, 1.78, 0.79, 1.784, 0.78, 1.782, 5)
+    .bezier(0.766, 1.779, 0.752, 1.768, 0.732, 1.768, 6)
+    .bezier(0.714, 1.768, 0.702, 1.78, 0.684, 1.78, 6)
+    .bezier(0.668, 1.78, 0.654, 1.775, 0.632, LID_Y, 5)
+    .line(0.604, LID_Y)
+    .bezier(0.586, LID_Y, 0.574, 1.779, 0.556, 1.778, 5)
+    .bezier(0.538, 1.777, 0.518, 1.771, 0.485, LID_Y - 0.0045, 5)
+    .bezier(0.32, LID_Y - 0.005, 0.14, LID_Y - 0.0055, 0, LID_Y - 0.0055, 5)
+    .done();
+  can.add(new THREE.Mesh(new THREE.LatheGeometry(topPts, 128), alu));
 
   // ---- крышка: панель вскрытия, отверстие, ключ ----
   const lid = new THREE.Group();
@@ -153,6 +182,51 @@ export function createCan({ labelTextures, dropCount = 400, pixelRatio = 1 }) {
   }
 
   return { root, tilt, can, bodyMat, setLabel, update, open, close, burst };
+}
+
+function createProfile(r0, y0) {
+  const pts = [new THREE.Vector2(r0, y0)];
+  let cr = r0;
+  let cy = y0;
+  return {
+    line(r, y) {
+      pts.push(new THREE.Vector2(r, y));
+      cr = r;
+      cy = y;
+      return this;
+    },
+    bezier(c1r, c1y, c2r, c2y, r, y, steps = 8) {
+      const rStart = cr;
+      const yStart = cy;
+      for (let i = 1; i <= steps; i++) {
+        const t = i / steps;
+        const mt = 1 - t;
+        const m2 = mt * mt;
+        const t2 = t * t;
+        pts.push(
+          new THREE.Vector2(
+            m2 * mt * rStart + 3 * m2 * t * c1r + 3 * mt * t2 * c2r + t2 * t * r,
+            m2 * mt * yStart + 3 * m2 * t * c1y + 3 * mt * t2 * c2y + t2 * t * y,
+          ),
+        );
+      }
+      cr = r;
+      cy = y;
+      return this;
+    },
+    arc(cx, cy0, radius, a0, a1, steps = 8) {
+      for (let i = 1; i <= steps; i++) {
+        const a = a0 + (a1 - a0) * (i / steps);
+        cr = cx + Math.cos(a) * radius;
+        cy = cy0 + Math.sin(a) * radius;
+        pts.push(new THREE.Vector2(cr, cy));
+      }
+      return this;
+    },
+    done() {
+      return pts;
+    },
+  };
 }
 
 function roundedRectShape(x, y, w, h, r) {
