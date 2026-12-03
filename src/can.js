@@ -45,6 +45,17 @@ export function createCan({ labelTextures, dropCount = 400, pixelRatio = 1 }) {
     clearcoatNormalScale: new THREE.Vector2(0.4, 0.4),
     envMapIntensity: 1.05,
   });
+  // Toksvig Specular AA для карты росы: сглаживает субпиксельное мерцание микрокапель вдали и на краях
+  bodyMat.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      'material.clearcoatRoughness += geometryRoughness;',
+      `vec3 ccDxy = max( abs( dFdx( clearcoatNormal ) ), abs( dFdy( clearcoatNormal ) ) );
+      float ccMapRough = max( max( ccDxy.x, ccDxy.y ), ccDxy.z );
+      material.roughness = min( 1.0, sqrt( material.roughness * material.roughness + ccMapRough * ccMapRough * 0.35 ) );
+      material.clearcoatRoughness = min( 1.0, sqrt( ( material.clearcoatRoughness + geometryRoughness ) * ( material.clearcoatRoughness + geometryRoughness ) + ccMapRough * ccMapRough * 0.5 ) );`,
+    );
+  };
+  bodyMat.customProgramCacheKey = () => 'can-body-toksvig-v1';
 
   // корпус: thetaStart = PI, чтобы шов этикетки был сзади, а центр (u=0.5) — спереди
   const body = new THREE.Mesh(
@@ -100,55 +111,152 @@ export function createCan({ labelTextures, dropCount = 400, pixelRatio = 1 }) {
     .done();
   can.add(new THREE.Mesh(new THREE.LatheGeometry(topPts, 128), alu));
 
-  // ---- крышка: панель вскрытия, отверстие, ключ ----
+  // ---- крышка: панель вскрытия, насечка, отверстие и штампованный ключ (stay-on tab) ----
   const lid = new THREE.Group();
   lid.position.y = LID_Y - 0.004;
   can.add(lid);
 
+  const tabRimMat = new THREE.MeshPhysicalMaterial({
+    color: 0xe8ecf0,
+    metalness: 1,
+    roughness: 0.14,
+    clearcoat: 0.55,
+    clearcoatRoughness: 0.08,
+    envMapIntensity: 1.15,
+  });
+  const scoreGrooveMat = new THREE.MeshPhysicalMaterial({
+    color: 0x5c636d,
+    metalness: 0.9,
+    roughness: 0.44,
+    envMapIntensity: 0.75,
+  });
+
+  // грушевидный контур выбиваемого клапана (уходит в -Z к питьевому краю)
   const holeShape = new THREE.Shape();
-  holeShape.moveTo(-0.2, 0);
-  holeShape.quadraticCurveTo(-0.22, 0.28, 0, 0.32);
-  holeShape.quadraticCurveTo(0.22, 0.28, 0.2, 0);
-  holeShape.quadraticCurveTo(0, -0.06, -0.2, 0);
-  const holeGeo = new THREE.ShapeGeometry(holeShape, 24);
-  // кладём в плоскость XZ лицом вверх; форма уходит в -Z — к краю банки, напротив кольца ключа
+  holeShape.moveTo(0, -0.032);
+  holeShape.bezierCurveTo(-0.125, -0.032, -0.195, 0.038, -0.192, 0.145);
+  holeShape.bezierCurveTo(-0.189, 0.252, -0.112, 0.326, 0, 0.326);
+  holeShape.bezierCurveTo(0.112, 0.326, 0.189, 0.252, 0.192, 0.145);
+  holeShape.bezierCurveTo(0.195, 0.038, 0.125, -0.032, 0, -0.032);
+
+  const holeGeo = new THREE.ShapeGeometry(holeShape, 32);
   holeGeo.rotateX(-Math.PI / 2);
   holeGeo.translate(0, 0, -0.08);
 
   const score = new THREE.Mesh(
     holeGeo,
-    new THREE.MeshPhysicalMaterial({ color: 0xb9bfc7, metalness: 1, roughness: 0.35, envMapIntensity: 1.1 }),
+    new THREE.MeshPhysicalMaterial({ color: 0xd6dce3, metalness: 1, roughness: 0.24, envMapIntensity: 1.05 }),
   );
-  score.position.y = 0.002;
+  score.position.y = 0.0016;
   lid.add(score);
 
+  // внутреннее штампованное ребро жёсткости на клапане + тонкая канавка надреза (score line)
+  const beadShape = new THREE.Shape();
+  beadShape.absellipse(0, 0.155, 0.125, 0.115, 0, Math.PI * 2, false);
+  const beadInner = new THREE.Path();
+  beadInner.absellipse(0, 0.155, 0.1, 0.09, 0, Math.PI * 2, true);
+  beadShape.holes.push(beadInner);
+  const scoreBeadGeo = new THREE.ExtrudeGeometry(beadShape, {
+    depth: 0.0025,
+    bevelEnabled: true,
+    bevelThickness: 0.0015,
+    bevelSize: 0.0018,
+    bevelSegments: 2,
+    curveSegments: 28,
+  });
+  scoreBeadGeo.rotateX(-Math.PI / 2);
+  scoreBeadGeo.translate(0, 0.0018, -0.08);
+  lid.add(new THREE.Mesh(scoreBeadGeo, alu));
+
+  const scoreLoopPts = holeShape.getSpacedPoints(64).map((pt) => new THREE.Vector3(pt.x, 0.0024, -pt.y - 0.08));
+  const scoreLoopGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(scoreLoopPts, true), 64, 0.0038, 8, true);
+  lid.add(new THREE.Mesh(scoreLoopGeo, scoreGrooveMat));
+
+  // штампованная лунка под палец под кольцом ключа (+Z)
+  const wellShape = new THREE.Shape();
+  wellShape.absellipse(0, 0, 0.115, 0.085, 0, Math.PI * 2, false);
+  const wellGeo = new THREE.ShapeGeometry(wellShape, 28);
+  wellGeo.rotateX(-Math.PI / 2);
+  const fingerWell = new THREE.Mesh(
+    wellGeo,
+    new THREE.MeshPhysicalMaterial({ color: 0xc2c8d0, metalness: 1, roughness: 0.28, envMapIntensity: 0.92 }),
+  );
+  fingerWell.position.set(0, 0.0012, 0.295);
+  lid.add(fingerWell);
+
   const hole = new THREE.Mesh(holeGeo, new THREE.MeshBasicMaterial({ color: 0x050505 }));
-  hole.position.y = 0.004;
+  hole.position.y = 0.0055;
   hole.scale.setScalar(0.001);
   lid.add(hole);
 
-  const tabShape = roundedRectShape(-0.15, -0.14, 0.3, 0.58, 0.13);
-  const ring = new THREE.Path();
-  ring.absellipse(0, 0.27, 0.085, 0.1, 0, Math.PI * 2, true);
-  tabShape.holes.push(ring);
-  const tabGeo = new THREE.ExtrudeGeometry(tabShape, {
-    depth: 0.02,
+  // неподвижный островок-язычок и расклёпанная плоская заклёпка с фаской
+  const tongueShape = roundedRectShape(-0.042, -0.042, 0.084, 0.088, 0.024);
+  const tongueGeo = new THREE.ExtrudeGeometry(tongueShape, {
+    depth: 0.005,
     bevelEnabled: true,
-    bevelThickness: 0.008,
-    bevelSize: 0.008,
+    bevelThickness: 0.002,
+    bevelSize: 0.002,
+    bevelSegments: 2,
+    curveSegments: 16,
+  });
+  tongueGeo.rotateX(Math.PI / 2);
+  tongueGeo.translate(0, 0.023, -0.02);
+  lid.add(new THREE.Mesh(tongueGeo, alu));
+
+  const rivetPts = createProfile(0.062, 0.001)
+    .bezier(0.058, 0.006, 0.05, 0.011, 0.04, 0.013, 4)
+    .line(0.032, 0.026)
+    .bezier(0.041, 0.027, 0.043, 0.031, 0.041, 0.035, 4)
+    .bezier(0.039, 0.038, 0.035, 0.039, 0.028, 0.0385, 3)
+    .bezier(0.024, 0.037, 0.02, 0.037, 0.016, 0.0382, 3)
+    .line(0, 0.0382)
+    .done();
+  const rivet = new THREE.Mesh(new THREE.LatheGeometry(rivetPts, 40), tabRimMat);
+  rivet.position.set(0, 0, -0.02);
+  lid.add(rivet);
+
+  // штампованный алюминиевый ключ (stay-on tab): узкий носик, плечи, D-кольцо, окно заклёпки и завальцованный кант
+  const { tabShape, fingerHole } = createStayOnTabShapes();
+  const tabGeo = new THREE.ExtrudeGeometry(tabShape, {
+    depth: 0.006,
+    bevelEnabled: true,
+    bevelThickness: 0.003,
+    bevelSize: 0.003,
     bevelSegments: 2,
     curveSegments: 24,
   });
   tabGeo.rotateX(Math.PI / 2); // кольцо смотрит к +Z (к зрителю)
-  tabGeo.translate(0, 0.03, 0);
+  tabGeo.translate(0, 0.026, 0);
+
+  const outerRimPts = tabShape.getSpacedPoints(76).map((pt) => new THREE.Vector3(pt.x, 0.0235, pt.y));
+  const outerRimGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(outerRimPts, true), 76, 0.0072, 10, true);
+
+  const innerRimPts = fingerHole.getSpacedPoints(48).map((pt) => new THREE.Vector3(pt.x, 0.0235, pt.y));
+  const innerRimGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(innerRimPts, true), 48, 0.0058, 8, true);
+
+  // продольная выштамповка жёсткости на носике ключа
+  const noseRibShape = roundedRectShape(-0.044, -0.128, 0.088, 0.056, 0.024);
+  const noseRibHole = new THREE.Path();
+  noseRibHole.absellipse(0, -0.1, 0.026, 0.014, 0, Math.PI * 2, true);
+  noseRibShape.holes.push(noseRibHole);
+  const noseRibGeo = new THREE.ExtrudeGeometry(noseRibShape, {
+    depth: 0.003,
+    bevelEnabled: true,
+    bevelThickness: 0.002,
+    bevelSize: 0.002,
+    bevelSegments: 2,
+    curveSegments: 16,
+  });
+  noseRibGeo.rotateX(Math.PI / 2);
+  noseRibGeo.translate(0, 0.029, 0);
+
   const tabPivot = new THREE.Group();
   tabPivot.position.set(0, 0, -0.02);
   lid.add(tabPivot);
   tabPivot.add(new THREE.Mesh(tabGeo, alu));
-  const rivet = new THREE.Mesh(new THREE.SphereGeometry(0.045, 16, 10), alu);
-  rivet.scale.y = 0.5;
-  rivet.position.y = 0.04;
-  lid.add(rivet);
+  tabPivot.add(new THREE.Mesh(outerRimGeo, tabRimMat));
+  tabPivot.add(new THREE.Mesh(innerRimGeo, tabRimMat));
+  tabPivot.add(new THREE.Mesh(noseRibGeo, tabRimMat));
 
   // ---- капли ----
   const drops = createDroplets({ count: dropCount, radius: R });
@@ -230,6 +338,39 @@ function createProfile(r0, y0) {
       return pts;
     },
   };
+}
+
+function createStayOnTabShapes() {
+  const tabShape = new THREE.Shape();
+  tabShape.moveTo(0, -0.162);
+  tabShape.bezierCurveTo(0.06, -0.162, 0.1, -0.136, 0.104, -0.09);
+  tabShape.bezierCurveTo(0.108, -0.046, 0.115, -0.02, 0.14, 0.024);
+  tabShape.bezierCurveTo(0.16, 0.058, 0.164, 0.106, 0.164, 0.224);
+  tabShape.bezierCurveTo(0.164, 0.35, 0.11, 0.428, 0, 0.428);
+  tabShape.bezierCurveTo(-0.11, 0.428, -0.164, 0.35, -0.164, 0.224);
+  tabShape.bezierCurveTo(-0.164, 0.106, -0.16, 0.058, -0.14, 0.024);
+  tabShape.bezierCurveTo(-0.115, -0.02, -0.108, -0.046, -0.104, -0.09);
+  tabShape.bezierCurveTo(-0.1, -0.136, -0.06, -0.162, 0, -0.162);
+
+  // D-образное отверстие под палец
+  const fingerHole = new THREE.Path();
+  fingerHole.moveTo(0, 0.118);
+  fingerHole.bezierCurveTo(-0.072, 0.118, -0.102, 0.142, -0.106, 0.214);
+  fingerHole.bezierCurveTo(-0.11, 0.302, -0.07, 0.36, 0, 0.36);
+  fingerHole.bezierCurveTo(0.07, 0.36, 0.11, 0.302, 0.106, 0.214);
+  fingerHole.bezierCurveTo(0.102, 0.142, 0.072, 0.118, 0, 0.118);
+  tabShape.holes.push(fingerHole);
+
+  // центральное окно под заклёпку и неподвижный язычок
+  const rivetHole = new THREE.Path();
+  rivetHole.moveTo(0, -0.052);
+  rivetHole.bezierCurveTo(-0.046, -0.052, -0.062, -0.03, -0.062, 0.004);
+  rivetHole.bezierCurveTo(-0.062, 0.04, -0.044, 0.058, 0, 0.058);
+  rivetHole.bezierCurveTo(0.044, 0.058, 0.062, 0.04, 0.062, 0.004);
+  rivetHole.bezierCurveTo(0.062, -0.03, 0.046, -0.052, 0, -0.052);
+  tabShape.holes.push(rivetHole);
+
+  return { tabShape, fingerHole };
 }
 
 function roundedRectShape(x, y, w, h, r) {

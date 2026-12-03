@@ -15,7 +15,7 @@ export function createDewNormalMap(size = 1024) {
   for (let b = 0; b < bumps; b++) {
     const cx = rnd() * w;
     const cy = rnd() * h;
-    const r = 1.2 + Math.pow(rnd(), 3) * 5;
+    const r = 1.8 + Math.pow(rnd(), 2.6) * 4.6;
     const r2 = r * r;
     const x0 = Math.floor(cx - r);
     const x1 = Math.ceil(cx + r);
@@ -26,12 +26,31 @@ export function createDewNormalMap(size = 1024) {
         const dx = x - cx;
         const dy = y - cy;
         const d2 = dx * dx + dy * dy;
-        if (d2 > r2) continue;
+        if (d2 >= r2) continue;
         const xx = ((x % w) + w) % w; // бесшовно по горизонтали
-        const v = Math.sqrt(1 - d2 / r2) * r;
+        // гладкий спад у края (без вертикального обрыва производной, дающего 1px-спайки нормалей)
+        const t = 1 - d2 / r2;
+        const v = t * Math.sqrt(t) * r;
         const idx = y * w + xx;
         if (v > height[idx]) height[idx] = v;
       }
+    }
+  }
+
+  // мягкая фильтрация 3×3 убирает субпиксельный муар на мип-уровнях при движении банки
+  const smooth = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) {
+    const ym = Math.max(0, y - 1) * w;
+    const y0 = y * w;
+    const yp = Math.min(h - 1, y + 1) * w;
+    for (let x = 0; x < w; x++) {
+      const xm = (x - 1 + w) % w;
+      const xp = (x + 1) % w;
+      smooth[y0 + x] =
+        (height[ym + xm] + height[ym + xp] + height[yp + xm] + height[yp + xp] +
+          2 * (height[ym + x] + height[yp + x] + height[y0 + xm] + height[y0 + xp]) +
+          4 * height[y0 + x]) /
+        16;
     }
   }
 
@@ -40,13 +59,13 @@ export function createDewNormalMap(size = 1024) {
   canvas.height = h;
   const ctx = canvas.getContext('2d');
   const img = ctx.createImageData(w, h);
-  const strength = 1.6;
+  const strength = 1.45;
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      const l = height[y * w + ((x - 1 + w) % w)];
-      const r = height[y * w + ((x + 1) % w)];
-      const u = height[Math.max(0, y - 1) * w + x];
-      const d = height[Math.min(h - 1, y + 1) * w + x];
+      const l = smooth[y * w + ((x - 1 + w) % w)];
+      const r = smooth[y * w + ((x + 1) % w)];
+      const u = smooth[Math.max(0, y - 1) * w + x];
+      const d = smooth[Math.min(h - 1, y + 1) * w + x];
       let nx = (l - r) * strength;
       let ny = (d - u) * strength;
       let nz = 1;
@@ -65,27 +84,42 @@ export function createDewNormalMap(size = 1024) {
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(3, 2);
+  tex.anisotropy = 8;
   return tex;
 }
 
 /**
- * Капли конденсата: InstancedMesh из сплющенных сфер с преломлением (transmission).
+ * Капли конденсата: InstancedMesh из гладких менисковых шапочек с преломлением (transmission).
  * Часть крупных капель медленно стекает вниз.
  */
 export function createDroplets({ count = 400, radius = 1, yMin = -1.38, yMax = 1.38 } = {}) {
-  const geo = new THREE.SphereGeometry(1, 20, 14);
+  // открытая сзади шапочка мениска (+Z наружу): нет задних граней внутри банки и касательного z-fighting у кромки
+  const geo = new THREE.SphereGeometry(1, 32, 18, 0, Math.PI * 2, 0, Math.PI * 0.56);
+  geo.rotateX(Math.PI / 2);
+
+  // В InstancedMesh шейдер Three.js умножает thickness на масштаб modelMatrix (= 1), а не instanceMatrix,
+  // поэтому thickness задаётся в мировом масштабе капли (~0.018), без второго зеркального слоя clearcoatRoughness=0.
   const mat = new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
     metalness: 0,
-    roughness: 0.08,
+    roughness: 0.16,
     transmission: 1,
-    thickness: 0.12,
-    ior: 1.33,
-    clearcoat: 1,
-    clearcoatRoughness: 0,
-    specularIntensity: 1,
-    envMapIntensity: 1.6,
+    thickness: 0.018,
+    ior: 1.333,
+    specularIntensity: 0.88,
+    envMapIntensity: 1.15,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1,
   });
+  mat.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      'material.roughness += geometryRoughness;',
+      'material.roughness = sqrt( material.roughness * material.roughness + dot( dxy, dxy ) * 1.4 );',
+    );
+  };
+  mat.customProgramCacheKey = () => 'droplet-spec-aa-v1';
+
   const mesh = new THREE.InstancedMesh(geo, mat, count);
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
 
@@ -122,10 +156,10 @@ export function createDroplets({ count = 400, radius = 1, yMin = -1.38, yMax = 1
 
   function write(i) {
     const d = drops[i];
-    const rr = radius + d.r * 0.28;
+    const rr = radius + d.r * 0.04;
     p.set(Math.sin(d.theta) * rr, d.y, Math.cos(d.theta) * rr);
     q.setFromAxisAngle(Y, d.theta); // локальная ось Z смотрит наружу по нормали
-    s.set(d.r, d.r * d.sy, d.r * 0.42);
+    s.set(d.r, d.r * d.sy, d.r * 0.46);
     m.compose(p, q, s);
     mesh.setMatrixAt(i, m);
   }
