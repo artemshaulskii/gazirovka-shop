@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VOLNA — газировка, которая звучит</title>
+    <meta name="description" content="VOLNA — крафтовая газировка без добавленного сахара. Лайм-мята, маракуйя-манго, вишня-кола." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Unbounded:wght@500;700;900&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="loader" id="loader"><span>VOLNA</span></div>
+
+    <canvas id="webgl" aria-hidden="true"></canvas>
+    <div class="grain" aria-hidden="true"></div>
+
+    <header class="nav">
+      <a href="#hero" class="nav__logo" data-scroll>VOLNA</a>
+      <nav class="nav__links">
+        <a href="#about" data-scroll>О бренде</a>
+        <a href="#flavors" data-scroll>Вкусы</a>
+        <a href="#ingredients" data-scroll>Состав</a>
+        <a href="#buy" data-scroll>Купить</a>
+      </nav>
+      <button class="nav__cart" type="button" aria-label="Корзина">
+        Корзина <span class="nav__cart-count" id="cartCount">0</span>
+      </button>
+    </header>
+
+    <main>
+      <!-- 1. HERO -->
+      <section id="hero" class="hero">
+        <h1 class="hero__word" aria-label="VOLNA">VOLNA</h1>
+        <div class="hero__bottom">
+          <div class="hero__text">
+            <span class="eyebrow">Крафтовая газировка без добавленного сахара</span>
+            <p class="hero__tagline">Газировка, которая&nbsp;звучит</p>
+            <div class="hero__actions">
+              <a href="#buy" class="btn btn--primary" data-scroll>Попробовать</a>
+              <a href="#flavors" class="btn btn--ghost" data-scroll>Смотреть вкусы</a>
+            </div>
+          </div>
+          <div class="hero__hint">Листай вниз<span class="hero__hint-line"></span></div>
+        </div>
+      </section>
+
+      <!-- 2. О БРЕНДЕ -->
+      <section id="about" class="section about">
+        <div class="container split">
+          <div class="split__text panel">
+            <span class="eyebrow" data-reveal>01 — О бренде</span>
+            <h2 class="h2" data-split>Шипит громче, чем&nbsp;обычно</h2>
+            <p class="lead" data-reveal>
+              VOLNA родилась в маленьком цехе в Петербурге: трое друзей хотели газировку, которую не стыдно пить каждый день.
+              Без сиропов, без красителей, без лишнего сахара — только сок, травы и очень много пузырьков.
+            </p>
+            <p data-reveal>
+              Мы газируем сильнее обычного, поэтому первый глоток буквально щёлкает на языке. Отсюда и название:
+              каждая банка — это волна вкуса, которая накрывает и отпускает.
+            </p>
+            <div class="stats">
+              <div class="stat" data-reveal><b data-count="0">0</b><span>г добавленного сахара</span></div>
+              <div class="stat" data-reveal><b data-count="12">0</b><i>%</i><span>сока прямого отжима</span></div>
+              <div class="stat" data-reveal><b data-count="30">0</b><span>ккал в банке</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ВКУСЫ (длинная секция, внутри sticky-экран) -->
+      <section id="flavors" class="flavors">
+        <div class="flavors__sticky">
+          <div class="container flavors__inner">
+            <span class="eyebrow">02 — Вкусы</span>
+            <div class="flavors__panels" id="flavorPanels"></div>
+            <div class="flavors__progress" id="flavorDots"></div>
+          </div>
+          <div class="flavors__num" id="flavorNum">01</div>
+        </div>
+      </section>
+
+      <!-- 4. СОСТАВ -->
+      <section id="ingredients" class="section ingredients">
+        <div class="container split split--right">
+          <div class="split__text panel">
+            <span class="eyebrow" data-reveal>03 — Состав</span>
+            <h2 class="h2" data-split>Четыре ингредиента. Ничего лишнего.</h2>
+            <div class="cards">
+              <article class="card" data-reveal>
+                <span class="card__icon">💧</span>
+                <h3>Артезианская вода</h3>
+                <p>Из скважины глубиной 140 м, мягкая и чистая.</p>
+              </article>
+              <article class="card" data-reveal>
+                <span class="card__icon">🍋</span>
+                <h3>Сок прямого отжима</h3>
+                <p>12% настоящего сока, а не ароматизатор «идентичный».</p>
+              </article>
+              <article class="card" data-reveal>
+                <span class="card__icon">🫧</span>
+                <h3>Натуральный CO₂</h3>
+                <p>Газируем до 6 г/л — в полтора раза сильнее обычного.</p>
+              </article>
+              <article class="card" data-reveal>
+                <span class="card__icon">🌿</span>
+                <h3>Травы и стевия</h3>
+                <p>Экстракты трав для глубины и стевия для сладости.</p>
+              </article>
+            </div>
+            <div class="nutrition" data-reveal>
+              <div><b>30</b><span>ккал</span></div>
+              <div><b>0 г</b><span>жиры</span></div>
+              <div><b>0 г</b><span>белки</span></div>
+              <div><b>7,2 г</b><span>углеводы</span></div>
+              <div><b>330</b><span>мл</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. ОТЗЫВЫ -->
+      <section id="reviews" class="section reviews">
+        <div class="container">
+          <span class="eyebrow" data-reveal>04 — Отзывы</span>
+          <h2 class="h2 reviews__title" data-split>Что говорят те, кто уже открыл</h2>
+          <div class="reviews__grid">
+            <figure class="review panel" data-reveal>
+              <div class="review__stars">★★★★★</div>
+              <blockquote>«Пью вместо колы уже месяц. Лайм-мята реально как лимонад из детства, только без приторности.»</blockquote>
+              <figcaption><b>Аня</b>, Москва</figcaption>
+            </figure>
+            <figure class="review panel" data-reveal>
+              <div class="review__stars">★★★★★</div>
+              <blockquote>«Маракуйя — это любовь. Газ очень бодрый, первые два глотка прям щиплет. Беру ящиками.»</blockquote>
+              <figcaption><b>Дима</b>, Казань</figcaption>
+            </figure>
+            <figure class="review panel" data-reveal>
+              <div class="review__stars">★★★★☆</div>
+              <blockquote>«Вишня-кола неожиданно взрослая: ваниль, пряность. Хочу ещё больше вкусов!»</blockquote>
+              <figcaption><b>Марина</b>, Петербург</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. КУПИТЬ -->
+      <section id="buy" class="section buy">
+        <div class="container buy__grid">
+          <div class="buy__left panel">
+            <span class="eyebrow" data-reveal>05 — Купить</span>
+            <h2 class="h2" data-split>Собери свой ящик</h2>
+            <p class="lead" data-reveal>Выбери вкус — банка в центре покажет, как он выглядит.</p>
+            <div class="chips" id="flavorChips" role="radiogroup" aria-label="Вкус"></div>
+            <p class="buy__desc" id="buyDesc"></p>
+          </div>
+          <div class="buy__right panel">
+            <div class="packs" id="packs" role="radiogroup" aria-label="Размер набора"></div>
+            <div class="buy__total">
+              <span>Итого</span>
+              <b id="buyTotal">0 ₽</b>
+            </div>
+            <button class="btn btn--primary btn--wide" id="addToCart" type="button">В корзину</button>
+            <p class="buy__note">Доставка по России от 2 дней. Бесплатно от 2000 ₽.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer__inner">
+        <div class="footer__logo">VOLNA</div>
+        <div class="footer__cols">
+          <div>
+            <b>Контакты</b>
+            <a href="#">hello@volna.example</a>
+            <a href="#">+7 (000) 000-00-00</a>
+          </div>
+          <div>
+            <b>Соцсети</b>
+            <a href="#">Telegram</a>
+            <a href="#">VK</a>
+          </div>
+        </div>
+        <small>© 2026 VOLNA. Демо-лендинг, бренд вымышленный.</small>
+      </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
