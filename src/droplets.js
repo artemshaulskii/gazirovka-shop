@@ -77,14 +77,14 @@ export function createDroplets({ count = 400, radius = 1, yMin = -1.38, yMax = 1
   const mat = new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
     metalness: 0,
-    roughness: 0.03,
+    roughness: 0.08,
     transmission: 1,
     thickness: 0.12,
     ior: 1.33,
     clearcoat: 1,
     clearcoatRoughness: 0,
     specularIntensity: 1,
-    envMapIntensity: 2.4,
+    envMapIntensity: 1.6,
   });
   const mesh = new THREE.InstancedMesh(geo, mat, count);
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -95,7 +95,7 @@ export function createDroplets({ count = 400, radius = 1, yMin = -1.38, yMax = 1
   const drops = [];
   for (let i = 0; i < count; i++) {
     const big = rnd() < 0.12;
-    const r = big ? 0.045 + rnd() * 0.04 : 0.012 + Math.pow(rnd(), 2) * 0.03;
+    const r = big ? 0.045 + rnd() * 0.035 : 0.024 + Math.pow(rnd(), 2) * 0.026;
     drops.push({
       theta: rnd() * Math.PI * 2,
       // больше капель внизу банки
@@ -107,7 +107,7 @@ export function createDroplets({ count = 400, radius = 1, yMin = -1.38, yMax = 1
     });
   }
   // крупные стекающие капли
-  const rollers = drops.filter((d) => d.r > 0.05).slice(0, 10);
+  const rollers = drops.filter((d) => d.r > 0.05).slice(0, 6);
   rollers.forEach((d) => {
     d.rolling = true;
     d.speed = 0.05 + rnd() * 0.12;

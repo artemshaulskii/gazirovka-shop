@@ -9,7 +9,7 @@ export function createScene(canvas) {
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 0.92;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
@@ -22,7 +22,7 @@ export function createScene(canvas) {
 
   // свет: ключевой + два цветных контровых, дающих яркий блик по краям банки
   scene.add(new THREE.AmbientLight(0xffffff, 0.25));
-  const key = new THREE.DirectionalLight(0xffffff, 2.2);
+  const key = new THREE.DirectionalLight(0xffffff, 1.8);
   key.position.set(4, 6, 7);
   scene.add(key);
   const rimL = new THREE.DirectionalLight(0x9dff6b, 5);
