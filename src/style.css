@@ -723,8 +723,15 @@ p {
   .buy__grid {
     gap: 16px;
   }
-  .buy__right {
-    margin-top: 38vh;
+  /* банка в «Купить» стоит вверху экрана — контент начинается под ней */
+  .buy {
+    padding-top: 0;
+  }
+  .buy__grid {
+    margin-top: 58vh;
+  }
+  .flavors__inner > .eyebrow {
+    display: none;
   }
   .hero__bottom {
     flex-direction: column;
@@ -742,7 +749,7 @@ p {
     padding-bottom: 40px;
   }
   .flavors__panels {
-    min-height: 330px;
+    min-height: 380px;
   }
   .flavor-panel {
     inset: auto auto 0 0;
