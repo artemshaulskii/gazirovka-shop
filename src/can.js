@@ -268,7 +268,7 @@ export function createCan({ labelTextures, dropCount = 400, pixelRatio = 1 }) {
   can.add(burst.points);
 
   let opened = false;
-  function open(now) {
+  function open() {
     if (opened) return;
     opened = true;
     gsap.to(tabPivot.rotation, { x: -0.95, duration: 0.5, ease: 'back.out(2.5)' });
