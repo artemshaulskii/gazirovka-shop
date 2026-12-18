@@ -86,7 +86,8 @@ export function createScrollTimeline(keyframes = KEYFRAMES) {
       const h10 = t3 - 2 * t2 + t;
       const h01 = -2 * t3 + 3 * t2;
       const h11 = t3 - t2;
-      for (const k of KEYS) out[k] = h00 * a.pose[k] + h10 * h * a.m[k] + h01 * b.pose[k] + h11 * h * b.m[k];
+      for (const k of KEYS)
+        out[k] = h00 * a.pose[k] + h10 * h * a.m[k] + h01 * b.pose[k] + h11 * h * b.m[k];
     }
 
     // адаптив: на узких экранах держим банку ближе к центру и мельче

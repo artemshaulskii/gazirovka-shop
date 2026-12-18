@@ -145,7 +145,12 @@ export function createCan({ labelTextures, dropCount = 400, pixelRatio = 1 }) {
 
   const score = new THREE.Mesh(
     holeGeo,
-    new THREE.MeshPhysicalMaterial({ color: 0xd6dce3, metalness: 1, roughness: 0.24, envMapIntensity: 1.05 }),
+    new THREE.MeshPhysicalMaterial({
+      color: 0xd6dce3,
+      metalness: 1,
+      roughness: 0.24,
+      envMapIntensity: 1.05,
+    }),
   );
   score.position.y = 0.0016;
   lid.add(score);
@@ -168,8 +173,16 @@ export function createCan({ labelTextures, dropCount = 400, pixelRatio = 1 }) {
   scoreBeadGeo.translate(0, 0.0018, -0.08);
   lid.add(new THREE.Mesh(scoreBeadGeo, alu));
 
-  const scoreLoopPts = holeShape.getSpacedPoints(64).map((pt) => new THREE.Vector3(pt.x, 0.0024, -pt.y - 0.08));
-  const scoreLoopGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(scoreLoopPts, true), 64, 0.0038, 8, true);
+  const scoreLoopPts = holeShape
+    .getSpacedPoints(64)
+    .map((pt) => new THREE.Vector3(pt.x, 0.0024, -pt.y - 0.08));
+  const scoreLoopGeo = new THREE.TubeGeometry(
+    new THREE.CatmullRomCurve3(scoreLoopPts, true),
+    64,
+    0.0038,
+    8,
+    true,
+  );
   lid.add(new THREE.Mesh(scoreLoopGeo, scoreGrooveMat));
 
   // штампованная лунка под палец под кольцом ключа (+Z)
@@ -179,7 +192,12 @@ export function createCan({ labelTextures, dropCount = 400, pixelRatio = 1 }) {
   wellGeo.rotateX(-Math.PI / 2);
   const fingerWell = new THREE.Mesh(
     wellGeo,
-    new THREE.MeshPhysicalMaterial({ color: 0xc2c8d0, metalness: 1, roughness: 0.28, envMapIntensity: 0.92 }),
+    new THREE.MeshPhysicalMaterial({
+      color: 0xc2c8d0,
+      metalness: 1,
+      roughness: 0.28,
+      envMapIntensity: 0.92,
+    }),
   );
   fingerWell.position.set(0, 0.0012, 0.295);
   lid.add(fingerWell);
@@ -228,11 +246,27 @@ export function createCan({ labelTextures, dropCount = 400, pixelRatio = 1 }) {
   tabGeo.rotateX(Math.PI / 2); // кольцо смотрит к +Z (к зрителю)
   tabGeo.translate(0, 0.026, 0);
 
-  const outerRimPts = tabShape.getSpacedPoints(76).map((pt) => new THREE.Vector3(pt.x, 0.0235, pt.y));
-  const outerRimGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(outerRimPts, true), 76, 0.0072, 10, true);
+  const outerRimPts = tabShape
+    .getSpacedPoints(76)
+    .map((pt) => new THREE.Vector3(pt.x, 0.0235, pt.y));
+  const outerRimGeo = new THREE.TubeGeometry(
+    new THREE.CatmullRomCurve3(outerRimPts, true),
+    76,
+    0.0072,
+    10,
+    true,
+  );
 
-  const innerRimPts = fingerHole.getSpacedPoints(48).map((pt) => new THREE.Vector3(pt.x, 0.0235, pt.y));
-  const innerRimGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(innerRimPts, true), 48, 0.0058, 8, true);
+  const innerRimPts = fingerHole
+    .getSpacedPoints(48)
+    .map((pt) => new THREE.Vector3(pt.x, 0.0235, pt.y));
+  const innerRimGeo = new THREE.TubeGeometry(
+    new THREE.CatmullRomCurve3(innerRimPts, true),
+    48,
+    0.0058,
+    8,
+    true,
+  );
 
   // продольная выштамповка жёсткости на носике ключа
   const noseRibShape = roundedRectShape(-0.044, -0.128, 0.088, 0.056, 0.024);
@@ -268,7 +302,7 @@ export function createCan({ labelTextures, dropCount = 400, pixelRatio = 1 }) {
   can.add(burst.points);
 
   let opened = false;
-  function open(now) {
+  function open() {
     if (opened) return;
     opened = true;
     gsap.to(tabPivot.rotation, { x: -0.95, duration: 0.5, ease: 'back.out(2.5)' });

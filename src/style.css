@@ -26,7 +26,9 @@ body {
 body {
   font-family: var(--font-body);
   color: var(--text);
-  background: radial-gradient(120% 90% at 70% 30%, var(--bg1) 0%, var(--bg2) 70%) fixed, var(--bg2);
+  background:
+    radial-gradient(120% 90% at 70% 30%, var(--bg1) 0%, var(--bg2) 70%) fixed,
+    var(--bg2);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
@@ -80,7 +82,9 @@ main,
   display: grid;
   place-items: center;
   background: var(--bg2);
-  transition: opacity 0.8s ease, visibility 0.8s;
+  transition:
+    opacity 0.8s ease,
+    visibility 0.8s;
 }
 .loader span {
   font-family: var(--font-display);
@@ -135,7 +139,9 @@ main,
   font-size: 14px;
   font-weight: 500;
   color: var(--muted);
-  transition: background 0.25s, color 0.25s;
+  transition:
+    background 0.25s,
+    color 0.25s;
 }
 .nav__links a:hover {
   color: #fff;
@@ -227,7 +233,10 @@ p {
   font: 600 15px var(--font-body);
   border: 1px solid transparent;
   cursor: pointer;
-  transition: transform 0.25s, background 0.25s, box-shadow 0.25s;
+  transition:
+    transform 0.25s,
+    background 0.25s,
+    box-shadow 0.25s;
 }
 .btn:hover {
   transform: translateY(-2px);
@@ -431,7 +440,9 @@ p {
   height: 4px;
   border-radius: 4px;
   background: rgba(255, 255, 255, 0.2);
-  transition: background 0.4s, width 0.4s;
+  transition:
+    background 0.4s,
+    width 0.4s;
 }
 .flavors__progress span.is-active {
   width: 64px;
@@ -555,7 +566,9 @@ p {
   color: #fff;
   font: 500 14px var(--font-body);
   cursor: pointer;
-  transition: border-color 0.25s, background 0.25s;
+  transition:
+    border-color 0.25s,
+    background 0.25s;
 }
 .chip__dot {
   width: 22px;
@@ -589,7 +602,9 @@ p {
   text-align: left;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  transition: border-color 0.25s, background 0.25s;
+  transition:
+    border-color 0.25s,
+    background 0.25s;
 }
 .pack b {
   font-family: var(--font-display);

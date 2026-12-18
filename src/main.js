@@ -51,8 +51,12 @@ function buildShop(onFlavor) {
   ).join('');
 
   const render = () => {
-    chips.querySelectorAll('.chip').forEach((c, i) => c.setAttribute('aria-checked', String(i === shop.flavor)));
-    packs.querySelectorAll('.pack').forEach((c, i) => c.setAttribute('aria-checked', String(i === shop.pack)));
+    chips
+      .querySelectorAll('.chip')
+      .forEach((c, i) => c.setAttribute('aria-checked', String(i === shop.flavor)));
+    packs
+      .querySelectorAll('.pack')
+      .forEach((c, i) => c.setAttribute('aria-checked', String(i === shop.pack)));
     const f = FLAVORS[shop.flavor];
     $('#buyDesc').textContent = `${f.tagline}. ${f.notes.join(', ')}.`;
     $('#buyTotal').textContent = `${PACKS[shop.pack].price.toLocaleString('ru-RU')} ₽`;
@@ -100,7 +104,10 @@ function splitHeadings() {
     const words = el.textContent.trim().split(/\s+/);
     el.setAttribute('aria-label', el.textContent.trim());
     el.innerHTML = words
-      .map((w) => `<span class="word" aria-hidden="true">${[...w].map((c) => `<span class="char">${c}</span>`).join('')}</span>`)
+      .map(
+        (w) =>
+          `<span class="word" aria-hidden="true">${[...w].map((c) => `<span class="char">${c}</span>`).join('')}</span>`,
+      )
       .join(' ');
   });
 }
@@ -138,7 +145,14 @@ function setupReveals() {
     });
   });
   // hero: появление текста
-  gsap.from('.hero__text > *, .hero__hint', { y: 30, opacity: 0, duration: 1, stagger: 0.1, delay: 0.6, ease: 'power3.out' });
+  gsap.from('.hero__text > *, .hero__hint', {
+    y: 30,
+    opacity: 0,
+    duration: 1,
+    stagger: 0.1,
+    delay: 0.6,
+    ease: 'power3.out',
+  });
   gsap.from('.hero__word', { scale: 0.8, opacity: 0, duration: 1.4, delay: 0.2, ease: 'expo.out' });
   // hero-слово уезжает при скролле
   gsap.to('.hero__word', {
@@ -156,7 +170,9 @@ async function init() {
   buildFlavorPanels();
   splitHeadings();
 
-  const { renderer, scene, camera, lights, mobile, pixelRatio, onResize } = createScene($('#webgl'));
+  const { renderer, scene, camera, lights, mobile, pixelRatio, onResize } = createScene(
+    $('#webgl'),
+  );
   const labels = await makeLabelTextures(FLAVORS, renderer);
 
   const can = createCan({ labelTextures: labels, dropCount: mobile ? 90 : 200, pixelRatio });
@@ -182,7 +198,13 @@ async function init() {
     const f = FLAVORS[i];
     can.setLabel(labels[i]);
     const d = instant ? 0 : 0.9;
-    gsap.to(document.documentElement, { '--bg1': f.bg[0], '--bg2': f.bg[1], '--accent': f.accent, duration: d, ease: 'power2.out' });
+    gsap.to(document.documentElement, {
+      '--bg1': f.bg[0],
+      '--bg2': f.bg[1],
+      '--accent': f.accent,
+      duration: d,
+      ease: 'power2.out',
+    });
     const rim = new THREE.Color(f.rim);
     gsap.to(lights.rimL.color, { r: rim.r, g: rim.g, b: rim.b, duration: d });
     gsap.to(lights.rimR.color, { r: rim.r, g: rim.g, b: rim.b, duration: d });
@@ -197,7 +219,13 @@ async function init() {
           { autoAlpha: 1, y: 0, duration: instant ? 0 : 0.7, ease: 'power3.out', overwrite: true },
         );
       } else {
-        gsap.to(p, { autoAlpha: 0, y: k < i ? -60 : 60, duration: instant ? 0 : 0.4, ease: 'power2.in', overwrite: true });
+        gsap.to(p, {
+          autoAlpha: 0,
+          y: k < i ? -60 : 60,
+          duration: instant ? 0 : 0.4,
+          ease: 'power2.in',
+          overwrite: true,
+        });
       }
     });
     dots.forEach((dEl, k) => dEl.classList.toggle('is-active', k === i));
@@ -259,7 +287,12 @@ async function init() {
       const want = inFlavors && k === target ? 1 : 0;
       if (g.want !== want) {
         g.want = want;
-        gsap.to(g, { vis: want, duration: want ? 1.1 : 0.5, ease: want ? 'power2.out' : 'power2.in', overwrite: true });
+        gsap.to(g, {
+          vis: want,
+          duration: want ? 1.1 : 0.5,
+          ease: want ? 'power2.out' : 'power2.in',
+          overwrite: true,
+        });
       }
     });
   }
@@ -300,7 +333,8 @@ async function init() {
     const cut = timeline.cutIndex(scroll);
     const follow = reduced || cut !== lastCut ? 1 : 1 - Math.exp(-dt * 3.5);
     lastCut = cut;
-    for (const k of KEYS) smoothPose[k] = follow === 1 ? pose[k] : smoothPose[k] + (pose[k] - smoothPose[k]) * follow;
+    for (const k of KEYS)
+      smoothPose[k] = follow === 1 ? pose[k] : smoothPose[k] + (pose[k] - smoothPose[k]) * follow;
     const r = can.root;
     r.position.set(smoothPose.x, smoothPose.y + intro.y, smoothPose.z);
     r.rotation.set(smoothPose.rx, smoothPose.ry + intro.ry, smoothPose.rz);

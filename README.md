@@ -11,7 +11,21 @@
 npm install
 npm run dev      # http://localhost:5173
 npm run build    # сборка в dist/
+npm run lint     # ESLint
+npm run format   # Prettier (format:check — только проверка)
+npm test         # Playwright smoke-тесты (первый раз: npx playwright install chromium)
 ```
+
+## CI/CD
+
+| Что | Где |
+|-----|-----|
+| Проверки на PR и в ветках: lint + prettier, сборка + лимит размера бандла, Playwright smoke, `npm audit` | `.github/workflows/ci.yml` |
+| Деплой на GitHub Pages при пуше в `main` | `.github/workflows/deploy.yml` |
+| Еженедельные обновления зависимостей и экшенов | `.github/dependabot.yml` |
+
+`main` защищена: слить PR можно только когда зелёные проверки `Lint & format`, `Build` и `E2E smoke (Playwright)`.
+Откат: `git revert <коммит>` и пуш — деплой пересоберётся сам.
 
 ## Где что менять
 

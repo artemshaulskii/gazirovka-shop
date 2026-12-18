@@ -9,7 +9,7 @@ export function createDewNormalMap(size = 1024) {
   const h = size / 2;
   const height = new Float32Array(w * h);
   let seed = 1337;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
   const bumps = 5200;
   for (let b = 0; b < bumps; b++) {
@@ -47,7 +47,10 @@ export function createDewNormalMap(size = 1024) {
       const xm = (x - 1 + w) % w;
       const xp = (x + 1) % w;
       smooth[y0 + x] =
-        (height[ym + xm] + height[ym + xp] + height[yp + xm] + height[yp + xp] +
+        (height[ym + xm] +
+          height[ym + xp] +
+          height[yp + xm] +
+          height[yp + xp] +
           2 * (height[ym + x] + height[yp + x] + height[y0 + xm] + height[y0 + xp]) +
           4 * height[y0 + x]) /
         16;
@@ -124,7 +127,7 @@ export function createDroplets({ count = 400, radius = 1, yMin = -1.38, yMax = 1
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
 
   let seed = 42;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
   const drops = [];
   for (let i = 0; i < count; i++) {
