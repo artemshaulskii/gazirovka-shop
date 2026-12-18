@@ -16,6 +16,18 @@ npm run format   # Prettier (format:check — только проверка)
 npm test         # Playwright smoke-тесты (первый раз: npx playwright install chromium)
 ```
 
+## Локальное превью PR
+
+```bash
+npm run preview:pr -- --list     # открытые PR
+npm run preview:pr -- 5          # собрать и запустить PR #5 → http://127.0.0.1:4205
+npm run preview:pr -- 5 --open   # то же и открыть в браузере
+npm run preview:pr -- --clean    # удалить все превью
+```
+
+Код PR забирается в отдельный git worktree `.preview/pr-N` — ваша рабочая ветка не затрагивается.
+Нужен авторизованный `gh`. Для PR из форков скрипт спросит подтверждение: сборка запускает чужой код.
+
 ## CI/CD
 
 | Что | Где |
