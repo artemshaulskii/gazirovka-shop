@@ -17,7 +17,8 @@ export default [
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',
-      globals: globals.node,
+      // в tests код внутри page.evaluate() выполняется в браузере
+      globals: { ...globals.node, ...globals.browser },
     },
   },
 ];
