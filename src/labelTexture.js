@@ -8,10 +8,10 @@ const H = 1024;
 async function waitFonts() {
   if (!document.fonts) return;
   const load = Promise.all([
-    document.fonts.load('900 170px "Unbounded"', 'VOLNA'),
-    document.fonts.load('700 60px "Unbounded"', 'LIME ЛАЙМ'),
-    document.fonts.load('600 28px "Inter"', 'ГАЗ Abc'),
-    document.fonts.load('500 24px "Inter"', 'Состав'),
+    document.fonts.load('900 170px "Unbounded Variable"', 'VOLNA'),
+    document.fonts.load('700 60px "Unbounded Variable"', 'LIME ЛАЙМ'),
+    document.fonts.load('600 28px "Inter Variable"', 'ГАЗ Abc'),
+    document.fonts.load('500 24px "Inter Variable"', 'Состав'),
   ]);
   const timeout = new Promise((r) => setTimeout(r, 3000));
   await Promise.race([load, timeout]).catch(() => {});
@@ -86,7 +86,7 @@ function drawLabel(f) {
 
   // верхняя бегущая строка по всему кругу
   ctx.fillStyle = 'rgba(255,255,255,0.85)';
-  ctx.font = '600 28px "Inter", sans-serif';
+  ctx.font = '600 28px "Inter Variable", sans-serif';
   ctx.textBaseline = 'middle';
   const strip = 'ГАЗИРОВАННЫЙ НАПИТОК  •  БЕЗ ДОБАВЛЕННОГО САХАРА  •  ';
   spaced(ctx, strip.repeat(3), 0, 70, 4);
@@ -97,16 +97,16 @@ function drawLabel(f) {
   ctx.shadowColor = 'rgba(0,0,0,0.25)';
   ctx.shadowBlur = 18;
   ctx.fillStyle = '#ffffff';
-  ctx.font = '900 128px "Unbounded", sans-serif';
+  ctx.font = '900 128px "Unbounded Variable", sans-serif';
   ctx.fillText(BRAND.name, cx, H * 0.4);
   ctx.shadowBlur = 0;
 
   ctx.fillStyle = f.accent;
-  ctx.font = '700 44px "Unbounded", sans-serif';
+  ctx.font = '700 44px "Unbounded Variable", sans-serif';
   ctx.fillText(f.label, cx, H * 0.54);
 
   ctx.fillStyle = 'rgba(255,255,255,0.9)';
-  ctx.font = '600 30px "Inter", sans-serif';
+  ctx.font = '600 30px "Inter Variable", sans-serif';
   ctx.fillText('330 МЛ', cx, H * 0.93);
 
   // ЗАДНЯЯ СТОРОНА (вокруг шва рисуем дважды: у x=0 и x=W)
@@ -121,9 +121,9 @@ function drawLabel(f) {
 function drawBack(ctx, f, cx) {
   ctx.textAlign = 'center';
   ctx.fillStyle = '#fff';
-  ctx.font = '700 40px "Unbounded", sans-serif';
+  ctx.font = '700 40px "Unbounded Variable", sans-serif';
   ctx.fillText(f.name.toUpperCase(), cx, H * 0.24);
-  ctx.font = '500 24px "Inter", sans-serif';
+  ctx.font = '500 24px "Inter Variable", sans-serif';
   ctx.fillStyle = 'rgba(255,255,255,0.85)';
   const lines = [
     'Состав: вода артезианская, сок прямого',
@@ -146,7 +146,7 @@ function drawBarcode(ctx, x, y, rnd) {
     ctx.fillRect(px, y, w, 100);
     px += w + 2 + Math.floor(rnd() * 4);
   }
-  ctx.font = '500 18px "Inter", sans-serif';
+  ctx.font = '500 18px "Inter Variable", sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText('4 600000 000000', x, y + 124);
 }

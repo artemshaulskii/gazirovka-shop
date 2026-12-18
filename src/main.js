@@ -1,3 +1,5 @@
+import '@fontsource-variable/inter';
+import '@fontsource-variable/unbounded';
 import './style.css';
 import 'lenis/dist/lenis.css';
 import * as THREE from 'three';
@@ -17,6 +19,12 @@ gsap.registerPlugin(ScrollTrigger);
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s) => document.querySelector(s);
+// экранирование значений из конфига перед вставкой в innerHTML
+const esc = (v) =>
+  String(v).replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+  );
 
 /* ------------------------------------------------------------------ */
 /* DOM из конфига                                                       */
@@ -25,11 +33,11 @@ function buildFlavorPanels() {
   $('#flavorPanels').innerHTML = FLAVORS.map(
     (f, i) => `
     <article class="flavor-panel panel" data-index="${i}">
-      <h3>${f.name}</h3>
-      <p class="flavor-panel__tag">${f.tagline}</p>
-      <p class="lead">${f.desc}</p>
-      <ul class="notes">${f.notes.map((n) => `<li>${n}</li>`).join('')}</ul>
-      <div class="flavor-panel__kcal">${f.kcal} ккал · 330 мл · 0 г добавленного сахара</div>
+      <h3>${esc(f.name)}</h3>
+      <p class="flavor-panel__tag">${esc(f.tagline)}</p>
+      <p class="lead">${esc(f.desc)}</p>
+      <ul class="notes">${f.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>
+      <div class="flavor-panel__kcal">${esc(f.kcal)} ккал · 330 мл · 0 г добавленного сахара</div>
     </article>`,
   ).join('');
   $('#flavorDots').innerHTML = FLAVORS.map(() => '<span></span>').join('');
@@ -41,12 +49,16 @@ function buildShop(onFlavor) {
   const chips = $('#flavorChips');
   chips.innerHTML = FLAVORS.map(
     (f, i) => `<button type="button" class="chip" role="radio" data-i="${i}">
-      <span class="chip__dot" style="background:${f.can}"></span>${f.name}</button>`,
+      <span class="chip__dot"></span>${esc(f.name)}</button>`,
   ).join('');
+  // цвет задаём через CSSOM, а не style="" в разметке — иначе его блокирует CSP (style-src 'self')
+  chips.querySelectorAll('.chip__dot').forEach((dot, i) => {
+    dot.style.background = FLAVORS[i].can;
+  });
   const packs = $('#packs');
   packs.innerHTML = PACKS.map(
     (p, i) => `<button type="button" class="pack" role="radio" data-i="${i}">
-      <span>${p.count} банок ${p.badge ? `<small>${p.badge}</small>` : ''}</span>
+      <span>${esc(p.count)} банок ${p.badge ? `<small>${esc(p.badge)}</small>` : ''}</span>
       <b>${p.price.toLocaleString('ru-RU')} ₽</b></button>`,
   ).join('');
 
@@ -101,14 +113,24 @@ function toast(text) {
 /* ------------------------------------------------------------------ */
 function splitHeadings() {
   document.querySelectorAll('[data-split]').forEach((el) => {
-    const words = el.textContent.trim().split(/\s+/);
-    el.setAttribute('aria-label', el.textContent.trim());
-    el.innerHTML = words
-      .map(
-        (w) =>
-          `<span class="word" aria-hidden="true">${[...w].map((c) => `<span class="char">${c}</span>`).join('')}</span>`,
-      )
-      .join(' ');
+    const text = el.textContent.trim();
+    el.setAttribute('aria-label', text);
+    // собираем DOM через createElement/textContent, а не через innerHTML — без риска XSS
+    const frag = document.createDocumentFragment();
+    text.split(/\s+/).forEach((w, i) => {
+      if (i > 0) frag.append(' ');
+      const word = document.createElement('span');
+      word.className = 'word';
+      word.setAttribute('aria-hidden', 'true');
+      for (const c of w) {
+        const ch = document.createElement('span');
+        ch.className = 'char';
+        ch.textContent = c;
+        word.append(ch);
+      }
+      frag.append(word);
+    });
+    el.replaceChildren(frag);
   });
 }
 
