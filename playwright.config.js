@@ -15,7 +15,9 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         // в headless-окружении WebGL работает через программный рендер SwiftShader
-        launchOptions: { args: ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist'] },
+        launchOptions: {
+          args: ['--use-gl=angle', '--use-angle=swiftshader', '--ignore-gpu-blocklist'],
+        },
       },
     },
   ],

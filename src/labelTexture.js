@@ -50,7 +50,7 @@ function drawLabel(f) {
 
   // блёстки
   let seed = f.id.length * 97;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   ctx.fillStyle = f.accent;
   for (let i = 0; i < 160; i++) {
     ctx.globalAlpha = 0.08 + rnd() * 0.2;
@@ -61,7 +61,9 @@ function drawLabel(f) {
   ctx.globalAlpha = 1;
 
   // волны: период кратен ширине, чтобы шов был бесшовным
-  const wave = (x, k) => Math.sin((x / W) * Math.PI * 2 * 3 + k * 0.7) * 34 + Math.sin((x / W) * Math.PI * 2 * 7 + k) * 8;
+  const wave = (x, k) =>
+    Math.sin((x / W) * Math.PI * 2 * 3 + k * 0.7) * 34 +
+    Math.sin((x / W) * Math.PI * 2 * 7 + k) * 8;
 
   ctx.beginPath();
   ctx.moveTo(0, H);

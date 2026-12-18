@@ -60,7 +60,12 @@ function sliceTexture({ rind, pith, flesh, seeds }) {
 
 function makeSlice(opts) {
   const tex = sliceTexture(opts);
-  const face = new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.1 });
+  const face = new THREE.MeshPhysicalMaterial({
+    map: tex,
+    roughness: 0.25,
+    clearcoat: 1,
+    clearcoatRoughness: 0.1,
+  });
   const side = new THREE.MeshPhysicalMaterial({ color: opts.rind, roughness: 0.45 });
   const geo = new THREE.CylinderGeometry(0.5, 0.5, 0.1, 48);
   return () => new THREE.Mesh(geo, [side, face, face]);
@@ -76,7 +81,12 @@ function makeLeaf() {
   const p = geo.attributes.position;
   for (let i = 0; i < p.count; i++) p.setZ(i, -Math.pow(p.getX(i), 2) * 0.8);
   geo.computeVertexNormals();
-  const mat = new THREE.MeshPhysicalMaterial({ color: '#2f9e4a', roughness: 0.4, clearcoat: 0.6, side: THREE.DoubleSide });
+  const mat = new THREE.MeshPhysicalMaterial({
+    color: '#2f9e4a',
+    roughness: 0.4,
+    clearcoat: 0.6,
+    side: THREE.DoubleSide,
+  });
   return () => new THREE.Mesh(geo, mat);
 }
 
@@ -95,14 +105,24 @@ function makeIce() {
 
 function makeMango() {
   const geo = new RoundedBoxGeometry(0.42, 0.42, 0.42, 3, 0.08);
-  const mat = new THREE.MeshPhysicalMaterial({ color: '#ffb02e', roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.1 });
+  const mat = new THREE.MeshPhysicalMaterial({
+    color: '#ffb02e',
+    roughness: 0.3,
+    clearcoat: 1,
+    clearcoatRoughness: 0.1,
+  });
   return () => new THREE.Mesh(geo, mat);
 }
 
 function makeCherry() {
   const berry = new THREE.SphereGeometry(0.3, 32, 24);
   berry.scale(1, 0.92, 1);
-  const berryMat = new THREE.MeshPhysicalMaterial({ color: '#7d0718', roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05 });
+  const berryMat = new THREE.MeshPhysicalMaterial({
+    color: '#7d0718',
+    roughness: 0.12,
+    clearcoat: 1,
+    clearcoatRoughness: 0.05,
+  });
   const stemGeo = new THREE.TubeGeometry(
     new THREE.CatmullRomCurve3([
       new THREE.Vector3(0, 0.24, 0),
@@ -138,7 +158,12 @@ const OFFSETS = [
  */
 export function createIngredients(flavors, { mobile = false } = {}) {
   const lime = makeSlice({ rind: '#3f8f2a', pith: '#eaf5c8', flesh: '#a9d84a' });
-  const orange = makeSlice({ rind: '#d9861c', pith: '#fff1c9', flesh: '#f6b23a', seeds: '#2b1a0c' });
+  const orange = makeSlice({
+    rind: '#d9861c',
+    pith: '#fff1c9',
+    flesh: '#f6b23a',
+    seeds: '#2b1a0c',
+  });
   const leaf = makeLeaf();
   const ice = makeIce();
   const mango = makeMango();
@@ -159,7 +184,11 @@ export function createIngredients(flavors, { mobile = false } = {}) {
       const mesh = make();
       const base = new THREE.Vector3(...OFFSETS[i]).multiplyScalar(k);
       const scale = (0.7 + ((i * 37) % 10) / 20) * (mobile ? 0.7 : 1);
-      const spin = new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(0.8);
+      const spin = new THREE.Vector3(
+        Math.random() - 0.5,
+        Math.random() - 0.5,
+        Math.random() - 0.5,
+      ).multiplyScalar(0.8);
       mesh.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
       group.add(mesh);
       return { mesh, base, scale, spin, phase: i * 1.3 };
