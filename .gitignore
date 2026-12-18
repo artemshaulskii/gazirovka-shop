@@ -228,3 +228,6 @@ node_modules/
 # Playwright
 playwright-report/
 test-results/
+
+# Локальные превью PR (scripts/preview-pr.sh)
+.preview/
